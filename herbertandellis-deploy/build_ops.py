@@ -76,6 +76,13 @@ body { background: var(--cream); }
 .ops-key .ops-msg { grid-column: 2 / -1; margin: 0; min-height: 0; font-size: .88rem; }
 .ops-set { color: #14532b; } .ops-unset { color: var(--orange-2); }
 details.ops-more { margin-top: .6rem; } details.ops-more summary { cursor: pointer; font-weight: 700; padding: .6rem 0; }
+.ops-link-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .3rem 1.5rem; align-items: center; padding: .9rem 0; border-top: 1px solid var(--line); }
+.ops-link-row a { font-weight: 700; overflow-wrap: anywhere; border-bottom: 2px solid currentColor; }
+.ops-link-row small { display: block; color: var(--ink-2); font-weight: 600; margin-top: .2rem; }
+.ops-link-row b { font-size: 1.05rem; white-space: nowrap; }
+.ops-testmail { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem 1.2rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+.ops-testmail .ops-msg { margin: 0; min-height: 0; }
+.ops-last { margin-top: .9rem; font-size: .88rem; font-weight: 600; color: var(--ink-2); }
 [hidden] { display: none !important; }
 @media (max-width: 820px) {
   .ops-tiles { grid-template-columns: 1fr; }
@@ -125,6 +132,20 @@ BODY = '''<header class="ops-top"><div class="wrap ops-top__in">
     </div>
 
     <section class="ops-card ops-sec">
+      <h2>Agreement links</h2>
+      <p>The links you send to clients, and how often each has been opened. Your own visits are not counted while you are signed in here.</p>
+      <div id="links"></div>
+    </section>
+
+    <section class="ops-card ops-sec">
+      <h2>Email alerts</h2>
+      <p>You get an email when an agreement link is opened, when it is signed, and when the first payment is made. They are sent from your own Google mailbox. Create an <b>app password</b> for that mailbox at myaccount.google.com/apppasswords (2-Step Verification must be on) and paste it here.</p>
+      <div id="mail"></div>
+      <div class="ops-testmail"><button type="button" class="btn" id="testMail">Send a test email</button><p class="ops-msg" id="testMsg" role="status"></p></div>
+      <p class="ops-last" id="mailLast"></p>
+    </section>
+
+    <section class="ops-card ops-sec">
       <h2>Stripe</h2>
       <p>Paste your Stripe keys here so the website can take payments. Find them in Stripe under <b>Developers &rarr; API keys</b>. They are saved privately in your own Cloudflare account and are never shown again after saving.</p>
       <div id="keys"></div>
@@ -151,7 +172,7 @@ JS = r'''<script>
   function start() {
     api('state').then(function (s) {
       if (s.error) { $('#vLoad').textContent = s.error; return; }
-      if (s.setup) show('vSetup'); else if (!s.signedIn) show('vLogin'); else { show('vApp'); load(); loadKeys(); }
+      if (s.setup) show('vSetup'); else if (!s.signedIn) show('vLogin'); else { show('vApp'); load(); loadKeys(); loadLinks(); }
     }).catch(function () { $('#vLoad').textContent = 'Could not reach the site. Refresh to try again.'; });
   }
 
@@ -166,7 +187,25 @@ JS = r'''<script>
     api('login', { password: $('#liPw').value }).then(function (r) { if (r.ok) { $('#liPw').value = ''; m.textContent = ''; start(); } else { m.className = 'ops-msg err'; m.textContent = r.error || 'That did not work.'; } });
   });
   $('#outBtn').addEventListener('click', function () { api('logout', {}).then(start); });
-  $('#refresh').addEventListener('click', load);
+  $('#refresh').addEventListener('click', function () { load(); loadLinks(); });
+  function loadLinks() {
+    api('overview').then(function (r) {
+      var box = $('#links'); box.textContent = '';
+      (r.links || []).forEach(function (l) {
+        var row = el('div', 'ops-link-row'), left = el('div'), a = el('a', '', l.url); a.href = l.url; a.target = '_blank'; a.rel = 'noopener';
+        left.appendChild(a); left.appendChild(el('small', '', l.title.replace(/^TEST COPY, not binding: /, 'Test copy: ') + (l.lastOpened ? ' · last opened ' + when(l.lastOpened) : ' · not opened yet')));
+        row.appendChild(left); row.appendChild(el('b', '', l.opens + (l.opens === 1 ? ' open' : ' opens'))); box.appendChild(row);
+      });
+    });
+  }
+  $('#testMail').addEventListener('click', function () {
+    var m = $('#testMsg'), b = $('#testMail'); m.className = 'ops-msg'; m.textContent = 'Sending…'; b.disabled = true;
+    api('testmail', {}).then(function (r) {
+      b.disabled = false; m.className = 'ops-msg ' + (r.ok ? 'ok' : 'err');
+      m.textContent = r.ok ? 'Sent to ' + r.to + '. Check that inbox.' : (r.error || 'It could not be sent.');
+      loadKeys();
+    });
+  });
   $('#showTest').addEventListener('change', render);
 
   function load() {
@@ -197,19 +236,23 @@ JS = r'''<script>
     });
   }
 
-  var KEYS = [['STRIPE_LIVE_SECRET_KEY', 'Live secret key', 'Starts sk_live_ or rk_live_', 'keys'], ['STRIPE_LIVE_PUBLISHABLE_KEY', 'Live publishable key', 'Starts pk_live_. Puts the card form on your page.', 'keys'],
-              ['STRIPE_TEST_SECRET_KEY', 'Test secret key', 'Starts sk_test_ or rk_test_', 'keysTest'], ['STRIPE_TEST_PUBLISHABLE_KEY', 'Test publishable key', 'Starts pk_test_', 'keysTest']];
+  var KEYS = [['STRIPE_LIVE_SECRET_KEY', 'Live secret key', 'Starts sk_live_ or rk_live_', 'keys', 1], ['STRIPE_LIVE_PUBLISHABLE_KEY', 'Live publishable key', 'Starts pk_live_. Puts the card form on your page.', 'keys', 1],
+              ['STRIPE_TEST_SECRET_KEY', 'Test secret key', 'Starts sk_test_ or rk_test_', 'keysTest', 1], ['STRIPE_TEST_PUBLISHABLE_KEY', 'Test publishable key', 'Starts pk_test_', 'keysTest', 1],
+              ['MAIL_USER', 'Send from (Google mailbox)', 'e.g. hello@herbertandellis.com', 'mail', 0], ['MAIL_APP_PASSWORD', 'App password for that mailbox', '16 letters, from Google', 'mail', 1],
+              ['ALERT_TO', 'Send alerts to', '', 'mail', 0]];
   function loadKeys() {
     api('settings').then(function (r) {
-      var s = r.settings || {}; $('#keys').textContent = ''; $('#keysTest').textContent = '';
+      var s = r.settings || {}; $('#keys').textContent = ''; $('#keysTest').textContent = ''; $('#mail').textContent = '';
+      var ml = r.mailLast; $('#mailLast').textContent = ml ? 'Last alert: "' + ml.subject + '", ' + when(ml.at) + ', ' + (ml.ok ? 'sent to ' + ml.to + '.' : 'not sent: ' + ml.error) : 'No alert has been sent yet.';
       KEYS.forEach(function (k) {
         var st = s[k[0]] || {}, row = el('form', 'ops-key'), left = el('div'), inp = el('input'), btn = el('button', 'btn', 'Save'), msg = el('p', 'ops-msg');
-        left.appendChild(el('b', '', k[1])); left.appendChild(el('small', st.set ? 'ops-set' : 'ops-unset', st.set ? 'Saved (' + st.hint + ')' : 'Not set'));
-        inp.type = 'password'; inp.autocomplete = 'off'; inp.placeholder = st.set ? 'Paste a new key to replace it' : k[2]; inp.setAttribute('aria-label', k[1]);
+        left.appendChild(el('b', '', k[1]));
+        left.appendChild(el('small', st.set || st.default ? 'ops-set' : 'ops-unset', st.set ? 'Saved (' + st.hint + ')' : st.default ? 'Using ' + st.default : 'Not set'));
+        inp.type = k[4] ? 'password' : 'email'; inp.autocomplete = 'off'; inp.placeholder = st.set ? 'Type a new one to replace it' : (k[2] || st.default || ''); inp.setAttribute('aria-label', k[1]);
         btn.type = 'submit'; row.noValidate = true;
         row.appendChild(left); row.appendChild(inp); row.appendChild(btn); row.appendChild(msg);
         row.addEventListener('submit', function (e) {
-          e.preventDefault(); if (!inp.value.trim()) { msg.className = 'ops-msg err'; msg.textContent = 'Paste the key first.'; return; }
+          e.preventDefault(); if (!inp.value.trim()) { msg.className = 'ops-msg err'; msg.textContent = 'Fill in the box first.'; return; }
           msg.className = 'ops-msg'; msg.textContent = 'Checking…'; btn.disabled = true;
           api('settings', { name: k[0], value: inp.value.trim() }).then(function (r) {
             btn.disabled = false;
