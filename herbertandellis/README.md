@@ -106,3 +106,12 @@ that may be able to help. Every page footer says so (class `foot__legal`): not a
 Financial Conduct Authority, and details may be passed to lenders, investors and finance providers where
 appropriate. Finance wording on the site avoids "arrange" and "broker", and says "investment" property rather than
 plain "residential", so it does not suggest loans on a home the borrower lives in.
+
+## Client agreements
+
+`/agreements/gigtown/` is the website management agreement for Gigtown (gigtown.co.uk): the terms, then a signing
+form (details, a tick to agree, a typed signature and the date). Signing posts to FormSubmit, which emails
+hello@herbertandellis.com the signer's details, the time of signing and the exact agreement text, then shows
+`/agreements/gigtown/signed/` with the next steps (Direct Debit through GoCardless). Both pages are `noindex` and
+left out of the sitemap, so they are reached only by the link sent to the client.
+
