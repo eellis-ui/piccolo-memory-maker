@@ -54,17 +54,7 @@
 .ag-g .f textarea { min-height: 0; }
 .ag-tick { display: flex; align-items: flex-start; gap: .7rem; margin-top: 18px; padding: .9rem 1.1rem; border-radius: 16px; background: var(--cream); border: 2px solid transparent; font-weight: 700; cursor: pointer; line-height: 1.45; }
 .ag-tick input { accent-color: var(--orange); width: 1.2rem; height: 1.2rem; margin: .15rem 0 0; flex: none; }
-.ag-lab { font-weight: 700; font-size: .92rem; }
-.ag-pad { position: relative; height: 190px; border-radius: 16px; background: var(--cream); border: 2px dashed var(--cream-2); overflow: hidden; }
-.ag-pad canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: crosshair; display: block; }
-.ag-pad__hint { position: absolute; left: 0; right: 0; top: 38%; text-align: center; font-weight: 700; color: var(--ink-2); opacity: .7; pointer-events: none; }
-.ag-pad__line { position: absolute; left: 6%; right: 6%; bottom: 26%; border-bottom: 2px solid rgba(22,21,31,.28); pointer-events: none; }
-.ag-pad.has-ink { border-style: solid; border-color: var(--orange); background: var(--white); }
-.ag-pad.has-ink .ag-pad__hint { display: none; }
-.ag-padrow { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
-.ag-clear { background: none; border: 0; padding: 0; font: inherit; font-size: .88rem; font-weight: 700; color: var(--ink); border-bottom: 2px solid currentColor; cursor: pointer; }
 .is-bad, .f .is-bad:focus { border-color: var(--orange-2) !important; }
-.ag-pad.is-bad { border-style: solid; }
 .ag-send { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.6rem; margin-top: 22px; }
 .ag-send .form__status { max-width: 50ch; }
 .ag-print { background: none; border: 0; padding: 0; font: inherit; font-weight: 700; color: var(--ink); border-bottom: 2px solid currentColor; cursor: pointer; }
@@ -114,19 +104,12 @@
       <section class="ag-term"><h2><span class="ag-num" aria-hidden="true">7</span>The small print</h2><p>Any change to this agreement must be agreed by both of us in writing. Email is fine.</p><p>This agreement is governed by the law of England and Wales.</p></section>
     </article>
 
-    <form class="ag-card ag-sign" id="signForm" action="https://formsubmit.co/hello@herbertandellis.com" method="POST" enctype="multipart/form-data" novalidate>
-      <input type="hidden" name="_subject" id="sSubject" value="Signed: Gigtown agreement">
-      <input type="hidden" name="_template" value="table">
-      <input type="hidden" name="_captcha" value="false">
-      <input type="hidden" name="_next" id="sNext" value="https://www.herbertandellis.com/agreements/gigtown/signed/">
-      <input type="hidden" name="_replyto" id="sReply" disabled>
-      <input type="hidden" name="Agreement" value="Gigtown website management agreement, version of 7 December 2026">
-      <input type="hidden" name="Fee" value="GBP 500 + VAT per month (GBP 600 in total at 20% VAT), by recurring monthly payment through Stripe">
+    <form class="ag-card ag-sign" id="signForm" novalidate data-api="/api/sign/gigtown" data-fee="GBP 500 + VAT per month (GBP 600 in total at 20% VAT), by recurring monthly payment through Stripe">
       <div class="hp" aria-hidden="true"><label for="sHoney">Leave empty</label><input id="sHoney" name="_honey" tabindex="-1" autocomplete="off"></div>
       <h2>Sign the agreement</h2>
-      <p>Fill in your details and draw your signature to sign. We&rsquo;ll then send you a secure Stripe link to set up the monthly payment.</p>
+      <p>Fill in your details and type your full name to sign. We&rsquo;ll then send you a secure Stripe link to set up the monthly payment.</p>
       <div class="ag-g">
-        <div class="f"><label for="sName">Your full name</label><input id="sName" name="Full name" autocomplete="name" required></div>
+        <div class="f"><label for="sName">Your full name <span class="opt">(this is your signature)</span></label><input id="sName" name="Full name" autocomplete="name" required></div>
         <div class="f"><label for="sCo">Business name <span class="opt">(if you are signing for a company)</span></label><input id="sCo" name="Business name" autocomplete="organization"></div>
         <div class="f"><label for="sEmail">Email</label><input id="sEmail" name="Email" type="email" autocomplete="email" required></div>
         <div class="f"><label for="sPhone">Phone</label><input id="sPhone" name="Phone" type="tel" autocomplete="tel" inputmode="tel" required></div>
@@ -134,22 +117,14 @@
       </div>
       <label class="ag-tick" id="sAgreeL"><input type="checkbox" id="sAgree" name="Agreed" value="I have read this agreement and I agree to it" required> <span>I have read this agreement and I agree to it, including paying &pound;500 + VAT per month by recurring payment through Stripe.</span></label>
       <div class="ag-g" style="margin-top:14px">
-        <div class="f full">
-          <div class="ag-padrow"><span class="ag-lab" id="sSigL">Signature <span class="opt">(draw it with your finger or mouse)</span></span><button type="button" class="ag-clear" id="sClear">Clear</button></div>
-          <div class="ag-pad" id="sPad"><span class="ag-pad__line" aria-hidden="true"></span><span class="ag-pad__hint" id="sHint">Sign here</span><canvas id="sCanvas" role="img" aria-labelledby="sSigL"></canvas></div>
-        </div>
         <div class="f"><label for="sDate">Date</label><input id="sDate" name="Date signed" type="date" required></div>
       </div>
-      <input type="file" name="Signature" id="sSigFile" accept="image/png" hidden disabled>
-      <input type="hidden" name="Signature image" id="sSigData" disabled>
-      <input type="hidden" name="Signed at" id="sAt" disabled>
-      <input type="hidden" name="Agreement text" id="sText" disabled>
       <div class="ag-send">
         <button class="btn btn--orange btn--big" type="submit" id="sBtn"><span>Sign agreement</span> <i aria-hidden="true">&rarr;</i></button>
         <button type="button" class="ag-print" onclick="window.print()">Print or save a copy</button>
         <p class="form__status" id="sStatus" role="status"></p>
       </div>
-      <p class="ag-fine">Drawing your signature and pressing &ldquo;Sign agreement&rdquo; signs this agreement electronically. Your signed copy goes to Herbert &amp; Ellis at hello@herbertandellis.com. Questions first? Email us there.</p>
+      <p class="ag-fine">Typing your name and pressing &ldquo;Sign agreement&rdquo; signs this agreement electronically. Your signed copy goes to Herbert &amp; Ellis. Questions first? Email hello@herbertandellis.com.</p>
     </form>
   </div>
 </section>
@@ -168,52 +143,12 @@
   'use strict';
   var $ = function (s) { return document.querySelector(s); };
   var form = $('#signForm'), status = $('#sStatus'), btn = $('#sBtn'), d = $('#sDate');
-  /* ---------- Signature pad: draw with a finger, mouse or pen ---------- */
-  var pad = $('#sPad'), cv = $('#sCanvas'), ctx = cv.getContext('2d'), strokes = [], cur = null;
-  function paint(c, w, h, lw) {
-    c.lineWidth = lw; c.lineCap = 'round'; c.lineJoin = 'round'; c.strokeStyle = '#16151F'; c.fillStyle = '#16151F';
-    strokes.forEach(function (s) {
-      c.beginPath();
-      if (s.length === 1) { c.arc(s[0][0] * w, s[0][1] * h, lw / 2, 0, 7); c.fill(); return; }
-      c.moveTo(s[0][0] * w, s[0][1] * h);
-      for (var i = 1; i < s.length - 1; i++) c.quadraticCurveTo(s[i][0] * w, s[i][1] * h, (s[i][0] + s[i + 1][0]) / 2 * w, (s[i][1] + s[i + 1][1]) / 2 * h);
-      var l = s[s.length - 1]; c.lineTo(l[0] * w, l[1] * h); c.stroke();
-    });
-  }
-  function redraw() {
-    var r = pad.getBoundingClientRect(), k = window.devicePixelRatio || 1, w = Math.round(r.width * k), h = Math.round(r.height * k);
-    if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
-    ctx.clearRect(0, 0, w, h); paint(ctx, w, h, 2.6 * k);
-    pad.classList.toggle('has-ink', strokes.length > 0);
-  }
-  function at(e) { var r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; }
-  function ink() {   // how much has been drawn, in pad-widths
-    var r = pad.getBoundingClientRect(), a = r.height / r.width, n = 0;
-    strokes.forEach(function (s) { for (var i = 1; i < s.length; i++) n += Math.hypot(s[i][0] - s[i - 1][0], (s[i][1] - s[i - 1][1]) * a); });
-    return n;
-  }
-  function signaturePng() {   // white background, fixed width, same shape as the pad
-    var r = pad.getBoundingClientRect(), c = document.createElement('canvas'); c.width = 900; c.height = Math.round(900 * r.height / r.width);
-    var x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); paint(x, c.width, c.height, 3.2);
-    return c.toDataURL('image/png');
-  }
-  cv.addEventListener('pointerdown', function (e) {
-    if (e.button) return;
-    e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (err) {}
-    cur = [at(e)]; strokes.push(cur); pad.classList.remove('is-bad'); redraw();
-  });
-  cv.addEventListener('pointermove', function (e) { if (!cur) return; e.preventDefault(); cur.push(at(e)); redraw(); });
-  ['pointerup', 'pointercancel'].forEach(function (n) { cv.addEventListener(n, function () { cur = null; }); });
-  $('#sClear').addEventListener('click', function () { strokes = []; cur = null; redraw(); });
-  window.addEventListener('resize', redraw); redraw();
-
   var t = new Date(); d.value = t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0');
   form.addEventListener('input', function (e) { if (e.target.classList) e.target.classList.remove('is-bad'); });
   $('#sAgree').addEventListener('change', function () { $('#sAgreeL').classList.remove('is-bad'); });
-  window.addEventListener('pageshow', function (e) { if (e.persisted) { btn.disabled = false; status.textContent = ''; redraw(); } });
+  window.addEventListener('pageshow', function (e) { if (e.persisted) { btn.disabled = false; status.textContent = ''; } });
   form.addEventListener('submit', function (e) {
     e.preventDefault(); status.className = 'form__status'; status.textContent = '';
-    $('#sCo').disabled = false;
     if ($('#sHoney').value) return;
     var bad = [];
     function need(id, ok) { var el = document.getElementById(id), v = el.value.trim(); if (!ok(v, el)) { el.classList.add('is-bad'); bad.push(el); } else el.classList.remove('is-bad'); }
@@ -224,32 +159,25 @@
     need('sAddr', filled);
     if (!$('#sAgree').checked) { $('#sAgreeL').classList.add('is-bad'); bad.push($('#sAgree')); }
     need('sDate', filled);
-    if (ink() < 0.35) { pad.classList.add('is-bad'); bad.push(pad); }
-    if (bad.length) { if (bad[0].focus && bad[0] !== pad) bad[0].focus(); else pad.scrollIntoView({ block: 'center' }); status.className = 'form__status err'; status.textContent = 'Nearly there. Fill in the boxes marked in orange, tick the box to agree, and draw your signature in the box.'; return; }
-    /* Record exactly what was signed, and when */
-    var when = $('#sAt'); when.value = new Date().toString(); when.disabled = false;
-    /* The drawn signature goes with the form as a picture (signature.png) */
-    var png = signaturePng(), file = $('#sSigFile');
-    try {
-      var bin = atob(png.split(',')[1]), u8 = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
-      var dt = new DataTransfer(); dt.items.add(new File([u8], 'signature.png', { type: 'image/png' }));
-      file.disabled = false; file.files = dt.files; if (!file.files.length) throw new Error('no file');
-    } catch (err) { file.disabled = true; var sd = $('#sSigData'); sd.value = png; sd.disabled = false; }
-    var tx = $('#sText'); tx.value = $('#terms').innerText.replace(/\n{3,}/g, '\n\n').trim(); tx.disabled = false;
-    var rp = $('#sReply'); rp.value = $('#sEmail').value.trim(); rp.disabled = false;
-    $('#sSubject').value = 'Signed: Gigtown agreement, ' + $('#sName').value.trim();
-    $('#sNext').value = location.origin + location.pathname.replace(/[^\/]*$/, '') + 'signed/';
-    if (!$('#sCo').value.trim()) $('#sCo').disabled = true;
+    if (bad.length) { bad[0].focus(); status.className = 'form__status err'; status.textContent = 'Nearly there. Fill in the boxes marked in orange, and tick the box to agree.'; return; }
+    /* Record exactly what was signed, and when, in our own records */
+    var data = {
+      name: $('#sName').value.trim(), business: $('#sCo').value.trim(), email: $('#sEmail').value.trim(), phone: $('#sPhone').value.trim(),
+      address: $('#sAddr').value.trim(), date: $('#sDate').value, agreed: true, fee: form.getAttribute('data-fee'),
+      text: $('#terms').innerText.replace(/\n{3,}/g, '\n\n').trim(),
+    };
     btn.disabled = true; status.textContent = 'Signing…';
-    /* Check the service that delivers the signed agreement is answering before sending anything */
-    fetch('/api/formcheck').then(function (r) { return r.json(); }).catch(function () { return { up: true }; }).then(function (c) {
-      if (c && c.up === false) {
+    fetch(form.getAttribute('data-api'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
+      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+      .then(function (x) {
+        if (!x.ok || !x.j.ok) throw new Error(x.j.error || 'Not saved');
+        try { sessionStorage.setItem('he-signer-email', data.email); sessionStorage.setItem('he-sign-id', x.j.id); } catch (err) {}
+        location.href = 'signed/';
+      })
+      .catch(function () {
         btn.disabled = false; status.className = 'form__status err';
-        status.textContent = 'Sorry, our signing service is not responding at the moment. Nothing is lost: keep this page open and press the button again in a few minutes.';
-        return;
-      }
-      HTMLFormElement.prototype.submit.call(form);
-    });
+        status.textContent = 'Sorry, we could not record your signature just then. Nothing is lost: press the button again. If it keeps happening, email hello@herbertandellis.com.';
+      });
   });
 })();
 </script>
