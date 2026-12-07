@@ -43,7 +43,7 @@
 .ag-pay.is-alt { min-height: 0; }
 .ag-fallback { display: grid; gap: 1.2rem; justify-items: start; padding: clamp(10px, 2vw, 20px); }
 .ag-fallback[hidden] { display: none; }
-.ag-fallback p { font-weight: 700; font-size: 1.1rem; max-width: 46ch; }
+.ag-fallback p { font-weight: 700; font-size: 1.1rem; max-width: 46ch; line-height: 1.45; }
 .ag-wrap .btn--big { white-space: normal; text-align: left; max-width: 100%; }
 @media (max-width: 480px) { .ag-wrap .btn--big { font-size: 1.02rem; padding: 1rem 1rem 1rem 1.4rem; } }
 .ag-note { margin-top: 14px; background: var(--white); border-left: 5px solid var(--orange); border-radius: 14px; padding: .9rem 1.2rem; font-weight: 600; line-height: 1.5; }
@@ -103,7 +103,7 @@
       <ol class="ag-steps" aria-label="Progress"><li class="done"><i aria-hidden="true">&#10003;</i>Sign the agreement</li><li class="done"><i aria-hidden="true">&#10003;</i>Set up your monthly payment</li></ol>
       <span class="tag">All done</span>
       <h1 class="h2">Thank you. You&rsquo;re <em>all set.</em></h1>
-      <p class="lead" style="margin-top:1.2rem">Your agreement is signed and your monthly payment of &pound;500 + VAT is set up. Stripe has emailed your receipt<span id="dEmail"></span>, and we&rsquo;ll send you a copy of the agreement. We&rsquo;ll be in touch to get started.</p>
+      <p class="lead" style="margin-top:1.2rem">Your agreement is signed and your monthly payment of &pound;500 + VAT is set up. Stripe has emailed your receipt<span id="dEmail"></span>. We&rsquo;ll be in touch to get started.</p>
     </div>
     <div id="dOpen" hidden>
       <span class="tag">Not finished yet</span>
@@ -131,7 +131,7 @@
   function show(k) { ['dWait', 'dOk', 'dOpen'].forEach(function (x) { document.getElementById(x).hidden = x !== k; }); }
   if (!id) return show('dOpen');
   fetch(box.getAttribute('data-api') + '?session_id=' + encodeURIComponent(id)).then(function (r) { return r.json(); }).then(function (d) {
-    if (d.status === 'complete') { if (d.email) document.getElementById('dEmail').textContent = ' to ' + d.email; try { sessionStorage.removeItem('he-signer-email'); } catch (e) {} show('dOk'); }
+    if (d.status === 'complete') { if (d.email) document.getElementById('dEmail').textContent = ' to ' + d.email; try { sessionStorage.removeItem('he-signer-email'); sessionStorage.removeItem('he-sign-id'); } catch (e) {} show('dOk'); }
     else show('dOpen');
   }).catch(function () { show('dOpen'); });
 })();

@@ -1,5 +1,6 @@
 import os, re
-R = '/home/user/piccolo-memory-maker/herbertandellis/'
+R = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'herbertandellis') + '/'
+OUT = os.environ.get('AG_OUT', R)   # build_journey.py points this at a scratch folder
 T = open(R + 'finance-form/thanks/index.html').read()
 HEAD_END = T.index('<link rel="stylesheet" href="../../assets/site.css">')
 FOOT = T[T.index('<footer class="foot"'):T.index('</footer>') + 9]
@@ -16,8 +17,8 @@ def page(depth, path, title, desc, css, body, script=''):
 </div></header>
 '''
     out = h + f'<link rel="stylesheet" href="{base}assets/site.css">\n{css}\n</head>\n<body>\n' + nav + body + FOOT.replace('href="../../"', f'href="{base}"') + f'\n<script src="{base}assets/site.js" defer></script>\n{script}</body>\n</html>\n'
-    os.makedirs(R + path, exist_ok=True)
-    open(R + path + 'index.html', 'w').write(out)
+    os.makedirs(OUT + path, exist_ok=True)
+    open(OUT + path + 'index.html', 'w').write(out)
     print(path, len(out))
 
 VERSION = '7 December 2026'

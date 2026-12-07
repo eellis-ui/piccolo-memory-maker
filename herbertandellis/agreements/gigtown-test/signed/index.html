@@ -43,7 +43,7 @@
 .ag-pay.is-alt { min-height: 0; }
 .ag-fallback { display: grid; gap: 1.2rem; justify-items: start; padding: clamp(10px, 2vw, 20px); }
 .ag-fallback[hidden] { display: none; }
-.ag-fallback p { font-weight: 700; font-size: 1.1rem; max-width: 46ch; }
+.ag-fallback p { font-weight: 700; font-size: 1.1rem; max-width: 46ch; line-height: 1.45; }
 .ag-wrap .btn--big { white-space: normal; text-align: left; max-width: 100%; }
 @media (max-width: 480px) { .ag-wrap .btn--big { font-size: 1.02rem; padding: 1rem 1rem 1rem 1.4rem; } }
 .ag-note { margin-top: 14px; background: var(--white); border-left: 5px solid var(--orange); border-radius: 14px; padding: .9rem 1.2rem; font-weight: 600; line-height: 1.5; }
@@ -102,7 +102,12 @@
     <span class="tag">Agreement signed</span>
     <h1 class="h2">Signed. Now set up <em>your payment.</em></h1>
     <p class="lead" style="margin-top:1.2rem">Your signed agreement is with Herbert &amp; Ellis. One step left: set up the monthly payment of &pound;500 + VAT (&pound;600 in total) below. It is taken securely by Stripe.</p>
-    <div class="ag-pay"><div id="checkout" data-pk="pk_test_51Uk07JGUuuLSdPyLKiylEoIInBAyQnwakuBYEQbB5qmrOuvRgV79R0VUdPWvRvYyEYgaba3tpPNFdEMr41WSK5pX00XNBLaiBh" data-api="/api/checkout/gigtown-test"></div><p class="ag-paymsg" id="payMsg" role="status">Loading the payment form&hellip;</p><div class="ag-fallback" id="payAlt" hidden><p>Set up your monthly payment of &pound;500 + VAT (&pound;600 in total) on Stripe&rsquo;s secure payment page.</p><a class="btn btn--orange btn--big" href="https://buy.stripe.com/test_6oUaEXcty3LF6aEgAKdMI02"><span>Set up your monthly payment</span> <i aria-hidden="true">&rarr;</i></a></div></div>
+    <div class="ag-pay">
+      <div id="checkout" data-api="/api/checkout/gigtown-test"></div>
+      <p class="ag-paymsg" id="payMsg" role="status">Loading the payment form&hellip;</p>
+      <div class="ag-fallback" id="payAlt" hidden><p>Set up your monthly payment of &pound;500 + VAT (&pound;600 in total) on Stripe&rsquo;s secure payment page.</p><a class="btn btn--orange btn--big" href="#"><span>Set up your monthly payment</span> <i aria-hidden="true">&rarr;</i></a></div>
+      <div class="ag-fallback" id="payLater" hidden><p>We&rsquo;ll email you a secure Stripe link to set up your monthly payment of &pound;500 + VAT. You don&rsquo;t need to do anything else now.</p><p style="font-weight:600">Any questions, email <a class="link" href="mailto:hello@herbertandellis.com">hello@herbertandellis.com</a>.</p></div>
+    </div>
     <p class="ag-note">Test payment: use card number <b>4242 4242 4242 4242</b>, any future expiry date, any 3-digit security code and any name. No real money is taken.</p>
   </div>
 </section>
@@ -116,23 +121,41 @@
 </div>
 </footer>
 <script src="../../../assets/site.js" defer></script>
-<script src="https://js.stripe.com/endive/stripe.js"></script>
 <script>
 (function () {
   'use strict';
-  var box = document.getElementById('checkout'), msg = document.getElementById('payMsg');
-  function fail() { msg.hidden = true; box.hidden = true; document.getElementById('payAlt').hidden = false; document.querySelector('.ag-pay').classList.add('is-alt'); }
-  if (!window.Stripe) return fail();
+  var box = document.getElementById('checkout'), msg = document.getElementById('payMsg'), alt = document.getElementById('payAlt'), later = document.getElementById('payLater'), api = box.getAttribute('data-api');
   var email = '', signId = ''; try { email = sessionStorage.getItem('he-signer-email') || ''; signId = sessionStorage.getItem('he-sign-id') || ''; } catch (e) {}
-  /* Start the payment first, so that if it cannot start we can offer Stripe's own payment page instead */
-  fetch(box.getAttribute('data-api'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: email, signId: signId }) })
-    .then(function (r) { return r.json(); })
-    .then(function (d) {
-      if (!d.clientSecret) throw new Error(d.error || 'No payment');
-      return Stripe(box.getAttribute('data-pk')).createEmbeddedCheckoutPage({ fetchClientSecret: function () { return Promise.resolve(d.clientSecret); } });
-    })
-    .then(function (checkout) { checkout.mount('#checkout'); msg.hidden = true; })
-    .catch(fail);
+  function post(extra) {
+    var body = { email: email, signId: signId }; if (extra) body.hosted = true;
+    return fetch(api, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(function (r) { return r.json(); });
+  }
+  function panel(el) { msg.hidden = true; box.hidden = true; el.hidden = false; document.querySelector('.ag-pay').classList.add('is-alt'); }
+  /* Stripe's own payment page: used if the form cannot be shown on this page */
+  function button(url) {
+    var a = alt.querySelector('a');
+    if (url) a.href = url;
+    else a.addEventListener('click', function (e) {
+      e.preventDefault(); a.setAttribute('aria-busy', 'true');
+      post(true).then(function (d) { if (!d.url) throw new Error('none'); location.href = d.url; }).catch(function () { a.removeAttribute('aria-busy'); panel(later); });
+    });
+    panel(alt);
+  }
+  fetch(api + '/config').then(function (r) { return r.json(); }).then(function (cfg) {
+    if (!cfg.ready) return cfg.fallback ? button(cfg.fallback) : panel(later);
+    if (!cfg.publishable) return button('');
+    /* Show Stripe's payment form on this page. If it cannot be shown within a few seconds, offer Stripe's own page. */
+    var shown = false, gaveUp = false, timer = setTimeout(function () { if (!shown) { gaveUp = true; button(''); } }, 15000);
+    function giveUp() { clearTimeout(timer); if (!shown && !gaveUp) { gaveUp = true; button(''); } }
+    var sc = document.createElement('script'); sc.src = 'https://js.stripe.com/endive/stripe.js'; sc.onerror = giveUp;
+    sc.onload = function () {
+      post(false).then(function (d) {
+        if (!d.clientSecret) throw new Error(d.error || 'No payment');
+        return Stripe(cfg.publishable).createEmbeddedCheckoutPage({ fetchClientSecret: function () { return Promise.resolve(d.clientSecret); } });
+      }).then(function (checkout) { if (gaveUp) return; checkout.mount('#checkout'); shown = true; clearTimeout(timer); msg.hidden = true; }).catch(giveUp);
+    };
+    document.head.appendChild(sc);
+  }).catch(function () { panel(later); });
 })();
 </script>
 </body>

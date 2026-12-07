@@ -1,4 +1,9 @@
 {
-  "gigtown": { "title": "Gigtown website management agreement" },
-  "gigtown-test": { "title": "TEST COPY, not binding: Gigtown website management agreement" }
+  "gigtown": {
+    "title": "Gigtown website management agreement"
+  },
+  "gigtown-test": {
+    "title": "TEST COPY, not binding: Gigtown website management agreement",
+    "test": true
+  }
 }

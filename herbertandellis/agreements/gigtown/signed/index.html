@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Agreement signed | Herbert &amp; Ellis</title>
+<title>Set up your payment | Herbert &amp; Ellis</title>
 <meta name="description" content="Your agreement with Herbert &amp; Ellis is signed.">
 <meta name="theme-color" content="#F5EFE6">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://www.herbertandellis.com/agreements/gigtown/signed/">
-<meta property="og:title" content="Agreement signed | Herbert &amp; Ellis">
+<meta property="og:title" content="Set up your payment | Herbert &amp; Ellis">
 <meta property="og:description" content="Your agreement with Herbert &amp; Ellis is signed.">
 <meta name="robots" content="noindex, nofollow">
 <meta property="og:locale" content="en_GB">
@@ -18,7 +18,7 @@
 <meta property="og:image:alt" content="Herbert &amp; Ellis. We don&rsquo;t follow trends. We build what&rsquo;s next.">
 <meta property="og:site_name" content="Herbert &amp; Ellis">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Agreement signed | Herbert &amp; Ellis">
+<meta name="twitter:title" content="Set up your payment | Herbert &amp; Ellis">
 <meta name="twitter:description" content="Your agreement with Herbert &amp; Ellis is signed.">
 <meta name="twitter:image" content="https://www.herbertandellis.com/og-image.png">
 
@@ -30,6 +30,23 @@
 <link rel="stylesheet" href="../../../assets/site.css">
 <style>
 /* ---------- Client agreement ---------- */
+.ag-test { background: var(--ink); color: var(--cream); text-align: center; font-weight: 600; font-size: .92rem; padding: .7rem var(--g); }
+.ag-test b { color: var(--orange); }
+.ag-steps { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: clamp(18px, 3vw, 28px); }
+.ag-steps li { display: inline-flex; align-items: center; gap: .55rem; padding: .5rem 1rem .5rem .55rem; border-radius: 999px; font-weight: 700; font-size: .9rem; background: var(--white); color: var(--ink-2); }
+.ag-steps li i { width: 1.6rem; height: 1.6rem; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-weight: 800; font-size: .82rem; background: var(--cream-2); color: var(--ink); }
+.ag-steps li.on { background: var(--ink); color: var(--cream); }
+.ag-steps li.on i { background: var(--orange); color: var(--white); }
+.ag-steps li.done i { background: var(--ink); color: var(--cream); }
+.ag-pay { background: var(--white); border-radius: var(--r); padding: clamp(14px, 2.4vw, 28px); margin-top: clamp(20px, 3vw, 32px); min-height: 420px; }
+.ag-paymsg { font-weight: 700; line-height: 1.5; padding: 1rem; }
+.ag-pay.is-alt { min-height: 0; }
+.ag-fallback { display: grid; gap: 1.2rem; justify-items: start; padding: clamp(10px, 2vw, 20px); }
+.ag-fallback[hidden] { display: none; }
+.ag-fallback p { font-weight: 700; font-size: 1.1rem; max-width: 46ch; line-height: 1.45; }
+.ag-wrap .btn--big { white-space: normal; text-align: left; max-width: 100%; }
+@media (max-width: 480px) { .ag-wrap .btn--big { font-size: 1.02rem; padding: 1rem 1rem 1rem 1.4rem; } }
+.ag-note { margin-top: 14px; background: var(--white); border-left: 5px solid var(--orange); border-radius: 14px; padding: .9rem 1.2rem; font-weight: 600; line-height: 1.5; }
 .ag-wrap { width: min(100% - 2 * var(--g), 920px); margin-inline: auto; }
 .ag-hero { padding-block: clamp(36px, 6vw, 72px) clamp(20px, 3vw, 32px); }
 .ag-hero .lead { margin-top: 1.2rem; max-width: 58ch; }
@@ -78,16 +95,18 @@
   <a class="logo" href="../../../" aria-label="Herbert &amp; Ellis home"><span class="logo__bar" aria-hidden="true"></span><span class="logo__wm"><span>Herbert</span><span>&amp; Ellis</span></span></a>
 </div></header>
 <main>
-<section class="sec" style="padding-block:clamp(56px,10vw,130px)">
-  <div class="wrap">
+<section class="sec" style="padding-block:clamp(36px,6vw,80px)">
+  <div class="ag-wrap">
+    <ol class="ag-steps" aria-label="Progress"><li class="done"><i aria-hidden="true">&#10003;</i>Sign the agreement</li><li class="on"><i aria-hidden="true">2</i>Set up your monthly payment</li></ol>
     <span class="tag">Agreement signed</span>
-    <h1 class="h2">Thank you. It&rsquo;s <em>signed.</em></h1>
-    <p class="lead" style="margin-top:1.2rem">Your signed agreement is with Herbert &amp; Ellis. Here&rsquo;s what happens next.</p>
-    <ol class="ag-next">
-      <li><span class="ag-num" aria-hidden="true">1</span><b>We email you a Stripe payment link</b><span>It&rsquo;s a secure link to set up your payment of &pound;500 + VAT per month.</span></li>
-      <li><span class="ag-num" aria-hidden="true">2</span><b>You set up the monthly payment</b><span>It takes a couple of minutes, and Stripe then collects the fee each month.</span></li>
-      <li><span class="ag-num" aria-hidden="true">3</span><b>We get to work</b><span>We&rsquo;ll send you a copy of the agreement for your records. Any questions, email <a class="link" href="mailto:hello@herbertandellis.com">hello@herbertandellis.com</a>.</span></li>
-    </ol>
+    <h1 class="h2">Signed. Now set up <em>your payment.</em></h1>
+    <p class="lead" style="margin-top:1.2rem">Your signed agreement is with Herbert &amp; Ellis. One step left: set up the monthly payment of &pound;500 + VAT (&pound;600 in total) below. It is taken securely by Stripe.</p>
+    <div class="ag-pay">
+      <div id="checkout" data-api="/api/checkout/gigtown"></div>
+      <p class="ag-paymsg" id="payMsg" role="status">Loading the payment form&hellip;</p>
+      <div class="ag-fallback" id="payAlt" hidden><p>Set up your monthly payment of &pound;500 + VAT (&pound;600 in total) on Stripe&rsquo;s secure payment page.</p><a class="btn btn--orange btn--big" href="#"><span>Set up your monthly payment</span> <i aria-hidden="true">&rarr;</i></a></div>
+      <div class="ag-fallback" id="payLater" hidden><p>We&rsquo;ll email you a secure Stripe link to set up your monthly payment of &pound;500 + VAT. You don&rsquo;t need to do anything else now.</p><p style="font-weight:600">Any questions, email <a class="link" href="mailto:hello@herbertandellis.com">hello@herbertandellis.com</a>.</p></div>
+    </div>
   </div>
 </section>
 </main>
@@ -100,5 +119,42 @@
 </div>
 </footer>
 <script src="../../../assets/site.js" defer></script>
+<script>
+(function () {
+  'use strict';
+  var box = document.getElementById('checkout'), msg = document.getElementById('payMsg'), alt = document.getElementById('payAlt'), later = document.getElementById('payLater'), api = box.getAttribute('data-api');
+  var email = '', signId = ''; try { email = sessionStorage.getItem('he-signer-email') || ''; signId = sessionStorage.getItem('he-sign-id') || ''; } catch (e) {}
+  function post(extra) {
+    var body = { email: email, signId: signId }; if (extra) body.hosted = true;
+    return fetch(api, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(function (r) { return r.json(); });
+  }
+  function panel(el) { msg.hidden = true; box.hidden = true; el.hidden = false; document.querySelector('.ag-pay').classList.add('is-alt'); }
+  /* Stripe's own payment page: used if the form cannot be shown on this page */
+  function button(url) {
+    var a = alt.querySelector('a');
+    if (url) a.href = url;
+    else a.addEventListener('click', function (e) {
+      e.preventDefault(); a.setAttribute('aria-busy', 'true');
+      post(true).then(function (d) { if (!d.url) throw new Error('none'); location.href = d.url; }).catch(function () { a.removeAttribute('aria-busy'); panel(later); });
+    });
+    panel(alt);
+  }
+  fetch(api + '/config').then(function (r) { return r.json(); }).then(function (cfg) {
+    if (!cfg.ready) return cfg.fallback ? button(cfg.fallback) : panel(later);
+    if (!cfg.publishable) return button('');
+    /* Show Stripe's payment form on this page. If it cannot be shown within a few seconds, offer Stripe's own page. */
+    var shown = false, gaveUp = false, timer = setTimeout(function () { if (!shown) { gaveUp = true; button(''); } }, 15000);
+    function giveUp() { clearTimeout(timer); if (!shown && !gaveUp) { gaveUp = true; button(''); } }
+    var sc = document.createElement('script'); sc.src = 'https://js.stripe.com/endive/stripe.js'; sc.onerror = giveUp;
+    sc.onload = function () {
+      post(false).then(function (d) {
+        if (!d.clientSecret) throw new Error(d.error || 'No payment');
+        return Stripe(cfg.publishable).createEmbeddedCheckoutPage({ fetchClientSecret: function () { return Promise.resolve(d.clientSecret); } });
+      }).then(function (checkout) { if (gaveUp) return; checkout.mount('#checkout'); shown = true; clearTimeout(timer); msg.hidden = true; }).catch(giveUp);
+    };
+    document.head.appendChild(sc);
+  }).catch(function () { panel(later); });
+})();
+</script>
 </body>
 </html>

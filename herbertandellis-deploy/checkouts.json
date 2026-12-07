@@ -1,8 +1,25 @@
 {
+  "gigtown": {
+    "mode": "live",
+    "secret": "STRIPE_LIVE_SECRET_KEY",
+    "publishable": "STRIPE_LIVE_PUBLISHABLE_KEY",
+    "product_name": "Gigtown website management",
+    "unit_amount": 50000,
+    "currency": "gbp",
+    "interval": "month",
+    "vat_percent": 20,
+    "return_path": "/agreements/gigtown/done/",
+    "back_path": "/agreements/gigtown/signed/"
+  },
   "gigtown-test": {
-    "secret_env": "STRIPE_TEST_SECRET_KEY",
+    "mode": "test",
+    "secret": "STRIPE_TEST_SECRET_KEY",
+    "publishable": "STRIPE_TEST_PUBLISHABLE_KEY",
+    "publishable_default": "pk_test_51Uk07JGUuuLSdPyLKiylEoIInBAyQnwakuBYEQbB5qmrOuvRgV79R0VUdPWvRvYyEYgaba3tpPNFdEMr41WSK5pX00XNBLaiBh",
     "price": "price_1Uk1mAGUuuLSdPyLXUaV8H5A",
+    "tax_rate": "txr_1Uk3gHGUuuLSdPyLSinr4UtW",
     "return_path": "/agreements/gigtown-test/done/",
-    "tax_rate": "txr_1Uk3gHGUuuLSdPyLSinr4UtW"
+    "back_path": "/agreements/gigtown-test/signed/",
+    "fallback_url": "https://buy.stripe.com/test_6oUaEXcty3LF6aEgAKdMI02"
   }
 }
