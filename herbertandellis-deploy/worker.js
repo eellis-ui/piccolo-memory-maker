@@ -205,7 +205,8 @@ async function checkout(req, env, ctx, url, name, action) {
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
   if (!sameOrigin(req, url)) return json({ error: "Not allowed" }, 403);
   const body = (await readJson(req, 4000)) || {};
-  const params = { mode: "subscription", "line_items[0][quantity]": "1", "metadata[agreement]": name };
+  // The agreement is in pounds, so the price always shows in pounds (no automatic currency conversion for visitors abroad)
+  const params = { mode: "subscription", "line_items[0][quantity]": "1", "metadata[agreement]": name, "adaptive_pricing[enabled]": "false" };
   if (c.price) params["line_items[0][price]"] = c.price;
   else {
     params["line_items[0][price_data][currency]"] = c.currency;
