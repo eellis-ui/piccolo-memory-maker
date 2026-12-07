@@ -112,6 +112,6 @@ plain "residential", so it does not suggest loans on a home the borrower lives i
 `/agreements/gigtown/` is the website management agreement for Gigtown (gigtown.co.uk): the terms, then a signing
 form (details, a tick to agree, a typed signature and the date). Signing posts to FormSubmit, which emails
 hello@herbertandellis.com the signer's details, the time of signing and the exact agreement text, then shows
-`/agreements/gigtown/signed/` with the next steps (Direct Debit through GoCardless). Both pages are `noindex` and
+`/agreements/gigtown/signed/` with the next steps (a recurring monthly payment through Stripe). Both pages are `noindex` and
 left out of the sitemap, so they are reached only by the link sent to the client.
 
