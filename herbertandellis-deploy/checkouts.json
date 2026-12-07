@@ -1,0 +1,7 @@
+{
+  "gigtown-test": {
+    "secret_env": "STRIPE_TEST_SECRET_KEY",
+    "price": "price_1Uk1mAGUuuLSdPyLXUaV8H5A",
+    "return_path": "/agreements/gigtown-test/done/"
+  }
+}
