@@ -13,8 +13,9 @@ files as ordinary static assets is not possible from every environment.
 The worker also serves the payment endpoints listed in checkouts.json (next to
 this script). Each entry is a monthly Stripe payment shown on one of the site's
 pages: POST /api/checkout/<name> starts a Stripe Checkout Session for the entry's
-price and returns its client secret; GET /api/checkout/<name>/status reports
-whether a session was completed. The Stripe key is never in this repo: each entry
+price (plus its tax_rate, if it has one) and returns its client secret; GET /api/checkout/<name>/status reports
+whether a session was completed. GET /api/formcheck says whether the form-to-email
+service is answering. The Stripe key is never in this repo: each entry
 names a secret stored on the Cloudflare Pages project (secret_env).
 """
 import base64, hashlib, json, os, sys
@@ -54,8 +55,23 @@ async function stripe(key, method, path, params) {
   });
   return { ok: r.ok, data: await r.json() };
 }
+// Is the service that emails our forms (FormSubmit) answering? Pages ask before sending a form to it,
+// so that an outage there shows a "try again shortly" message instead of an error page.
+let formCheck = { at: 0, up: true };
+async function formServiceUp() {
+  if (Date.now() - formCheck.at < 20000) return formCheck.up;
+  let up = false;
+  try {
+    const ctl = new AbortController(); const timer = setTimeout(() => ctl.abort(), 7000);
+    const r = await fetch("https://formsubmit.co/", { redirect: "manual", signal: ctl.signal });
+    clearTimeout(timer); up = r.status < 500;
+  } catch (e) { up = false; }
+  formCheck = { at: Date.now(), up };
+  return up;
+}
 // Payment endpoints: start a monthly payment (POST) and check how it ended (GET .../status)
 async function api(req, env, url) {
+  if (url.pathname === "/api/formcheck") return json({ up: await formServiceUp() });
   const m = url.pathname.match(/^\/api\/checkout\/([a-z0-9-]+)(\/status)?$/);
   const c = m && CHECKOUTS[m[1]];
   if (!c) return json({ error: "Not found" }, 404);
@@ -77,6 +93,7 @@ async function api(req, env, url) {
     mode: "subscription", ui_mode: "embedded_page", "line_items[0][price]": c.price, "line_items[0][quantity]": "1",
     return_url: url.origin + c.return_path + "?session_id={CHECKOUT_SESSION_ID}", "metadata[agreement]": m[1],
   };
+  if (c.tax_rate) params["line_items[0][tax_rates][0]"] = c.tax_rate;   // VAT, added on top of the price
   const email = typeof body.email === "string" ? body.email.trim() : "";
   if (/^[^@\s]{1,64}@[^@\s]{1,255}$/.test(email)) params.customer_email = email;
   const s = await stripe(key, "POST", "checkout/sessions", params);

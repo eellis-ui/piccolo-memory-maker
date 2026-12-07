@@ -540,7 +540,15 @@
 
     btn.disabled = true;
     status.textContent = totalBytes() > 2 * 1024 * 1024 ? 'Sending your form and files. Larger files can take a minute, so keep this page open.' : 'Sending your form…';
-    HTMLFormElement.prototype.submit.call(form);
+    /* Check the service that delivers the form is answering before sending anything */
+    fetch('/api/formcheck').then(function (r) { return r.json(); }).catch(function () { return { up: true }; }).then(function (c) {
+      if (c && c.up === false) {
+        off.forEach(function (el) { el.disabled = false; }); off = []; btn.disabled = false; status.className = 'form__status err';
+        status.textContent = 'Sorry, our form service is not responding at the moment. Nothing is lost: keep this page open and press send again in a few minutes.';
+        return;
+      }
+      HTMLFormElement.prototype.submit.call(form);
+    });
   });
 })();
 </script>

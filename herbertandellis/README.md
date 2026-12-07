@@ -121,3 +121,10 @@ sandbox, so no real money moves. The payment form is served by `/api/checkout/gi
 project; until that is set the page offers Stripe's own hosted payment page instead.
 
 All of these pages are `noindex` and left out of the sitemap, so they are reached only by the link sent out.
+
+The fee is £500 + VAT per month. In Stripe the VAT is a 20% tax rate added on top of the £500 price (`tax_rate` in
+`checkouts.json`), so receipts and invoices show it separately.
+
+Forms that post to FormSubmit (the agreements and the finance form) first ask `/api/formcheck` whether FormSubmit is
+answering. If it is down, the page says so and keeps everything the visitor entered, rather than sending them to
+FormSubmit's error page.
