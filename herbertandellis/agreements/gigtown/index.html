@@ -162,7 +162,7 @@
   var $ = function (s) { return document.querySelector(s); };
   var form = $('#signForm'), status = $('#sStatus'), btn = $('#sBtn'), d = $('#sDate');
   /* Tell the site this agreement has been opened (once per visit), so Herbert & Ellis can be alerted */
-  try { if (!sessionStorage.getItem('he-opened')) { sessionStorage.setItem('he-opened', '1'); fetch(form.getAttribute('data-api').replace('/api/sign/', '/api/open/'), { method: 'POST', keepalive: true }); } } catch (err) {}
+  try { var openKey = 'he-opened:' + form.getAttribute('data-api'); if (!sessionStorage.getItem(openKey)) { sessionStorage.setItem(openKey, '1'); fetch(form.getAttribute('data-api').replace('/api/sign/', '/api/open/'), { method: 'POST', keepalive: true }); } } catch (err) {}
   var t = new Date(); d.value = t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0');
   form.addEventListener('input', function (e) { if (e.target.classList) e.target.classList.remove('is-bad'); });
   $('#sAgree').addEventListener('change', function () { $('#sAgreeL').classList.remove('is-bad'); });

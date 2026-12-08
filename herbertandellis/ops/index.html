@@ -87,6 +87,7 @@ body { background: var(--cream); }
 .ops-key .ops-msg { grid-column: 2 / -1; margin: 0; min-height: 0; font-size: .88rem; }
 .ops-set { color: #14532b; } .ops-unset { color: var(--orange-2); }
 details.ops-more { margin-top: .6rem; } details.ops-more summary { cursor: pointer; font-weight: 700; padding: .6rem 0; }
+.ops-note { background: var(--cream, #f5ede2); border-radius: 12px; padding: .8rem 1rem; font-size: .92rem; margin: .2rem 0 1rem; }
 .ops-link-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .3rem 1.5rem; align-items: center; padding: .9rem 0; border-top: 1px solid var(--line); }
 .ops-link-row a { font-weight: 700; overflow-wrap: anywhere; border-bottom: 2px solid currentColor; }
 .ops-link-row small { display: block; color: var(--ink-2); font-weight: 600; margin-top: .2rem; }
@@ -145,7 +146,8 @@ details.ops-more { margin-top: .6rem; } details.ops-more summary { cursor: point
 
     <section class="ops-card ops-sec">
       <h2>Agreement links</h2>
-      <p>The links you send to clients, and how often each has been opened. Your own visits are not counted while you are signed in here.</p>
+      <p>The links you send to clients, and how often each has been opened. The counts update by themselves every 30 seconds.</p>
+      <p class="ops-note"><b>Opening a link from this browser will not add to the count</b>, because you are signed in here, so the numbers only show your clients. To test it, open the test copy in a private (incognito) window or on your phone.</p>
       <div id="links"></div>
     </section>
 
@@ -208,6 +210,8 @@ details.ops-more { margin-top: .6rem; } details.ops-more summary { cursor: point
       });
     });
   }
+  setInterval(function () { if (!$('#vApp').hidden && !document.hidden) loadLinks(); }, 30000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && !$('#vApp').hidden) { loadLinks(); load(); } });
   $('#testMail').addEventListener('click', function () {
     var m = $('#testMsg'), b = $('#testMail'); m.className = 'ops-msg'; m.textContent = 'Sending…'; b.disabled = true;
     api('testmail', {}).then(function (r) {
